@@ -516,3 +516,540 @@ export function parseStatsExResponse(raw: unknown): StatsExResponse {
   };
 }
 
+/** Профиль пользователя внутри записи рейтинга активности. */
+export interface RatingActivityUserData {
+  aid: number;
+  nick: string;
+  filin: string;
+  level: number;
+  level_name: string;
+}
+
+/** Пользователь в записи рейтинга активности. */
+export interface RatingActivityUser {
+  id: number;
+  data: RatingActivityUserData;
+  is_vip: number;
+}
+
+/** Элемент списка `rating` из `/api/v1/rating/activity`. */
+export interface RatingActivityItem {
+  points: number;
+  user: RatingActivityUser;
+}
+
+/** Ответ эндпоинта `/api/v1/rating/activity`. */
+export interface RatingActivityResponse {
+  rating: RatingActivityItem[];
+}
+
+/** Нормализует ответ `/api/v1/rating/activity` по явному запросу пользователя. */
+export function parseRatingActivityResponse(raw: unknown): RatingActivityResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const rawRating = Array.isArray(data.rating) ? data.rating : [];
+
+  const rating: RatingActivityItem[] = rawRating.map((entry) => {
+    const item = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    const userRaw = (
+      item.user && typeof item.user === 'object' ? item.user : {}
+    ) as Record<string, unknown>;
+    const dataRaw = (
+      userRaw.data && typeof userRaw.data === 'object' ? userRaw.data : {}
+    ) as Record<string, unknown>;
+
+    return {
+      points: Number(item.points ?? 0),
+      user: {
+        id: Number(userRaw.id ?? dataRaw.aid ?? 0),
+        data: {
+          aid: Number(dataRaw.aid ?? userRaw.id ?? 0),
+          nick: String(dataRaw.nick ?? ''),
+          filin: String(dataRaw.filin ?? ''),
+          level: Number(dataRaw.level ?? 0),
+          level_name: String(dataRaw.level_name ?? ''),
+        },
+        is_vip: Number(userRaw.is_vip ?? 0),
+      },
+    };
+  });
+
+  return { rating };
+}
+
+/** Элемент вопроса из лидерборда `/api/` (`__urlp: "/v2/leadqst"`). */
+export interface LeadQuestItem extends QuestListItem {
+  waslead: number | null;
+  lead_bets: number | null;
+}
+
+/** Ответ эндпоинта `leadqst`. */
+export interface LeadQuestResponse {
+  status: number;
+  qst: LeadQuestItem[];
+}
+
+/** Нормализует ответ `leadqst` по явному запросу пользователя. */
+export function parseLeadQuestResponse(raw: unknown): LeadQuestResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const rawList = Array.isArray(data.qst) ? data.qst : [];
+
+  const qst: LeadQuestItem[] = rawList.map((item) => {
+    const entry = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+
+    return {
+      about: String(entry.about ?? ''),
+      added: Number(entry.added ?? 0),
+      anscnt: String(entry.anscnt ?? '0'),
+      catname: String(entry.catname ?? ''),
+      cid: String(entry.cid ?? ''),
+      cidorder: String(entry.cidorder ?? ''),
+      filin: String(entry.filin ?? ''),
+      qid: String(entry.qid ?? ''),
+      id: String(entry.id ?? ''),
+      is_expert: Number(entry.is_expert ?? 0),
+      kpd: Number(entry.kpd ?? 0),
+      nick: String(entry.nick ?? ''),
+      qtext: String(entry.qtext ?? ''),
+      hidden: Number(entry.hidden ?? 0),
+      isDeleted: Number(entry.isDeleted ?? 0),
+      role: String(entry.role ?? ''),
+      polltype: String(entry.polltype ?? ''),
+      total_voted:
+        typeof entry.total_voted === 'number' || entry.total_voted === null
+          ? entry.total_voted
+          : null,
+      state: String(entry.state ?? ''),
+      url: String(entry.url ?? ''),
+      urlname: String(entry.urlname ?? ''),
+      usrid: String(entry.usrid ?? ''),
+      vip: Number(entry.vip ?? 0),
+      waslead:
+        typeof entry.waslead === 'number' || entry.waslead === null
+          ? entry.waslead
+          : null,
+      lead_bets:
+        typeof entry.lead_bets === 'number' || entry.lead_bets === null
+          ? entry.lead_bets
+          : null,
+      collocutors: Number(entry.collocutors ?? 0),
+      usermodehide: Boolean(entry.usermodehide),
+    };
+  });
+
+  return {
+    status: Number(data.status ?? 200),
+    qst,
+  };
+}
+/** Достижение пользователя из `/api/achievements/:userId`. */
+export interface AchievementItem {
+  id: string;
+  group: string;
+  group_order: number;
+  name: string;
+  description: string;
+  picture: string;
+  received_at: string;
+}
+
+/** Ответ эндпоинта `/api/achievements/:userId`. */
+export interface AchievementsResponse {
+  top: AchievementItem[];
+}
+
+/** Нормализует ответ `/api/achievements/:userId` по явному запросу пользователя. */
+export function parseAchievementsResponse(raw: unknown): AchievementsResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const rawTop = Array.isArray(data.top) ? data.top : [];
+
+  const top: AchievementItem[] = rawTop.map((entry) => {
+    const item = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+
+    return {
+      id: String(item.id ?? ''),
+      group: String(item.group ?? ''),
+      group_order: Number(item.group_order ?? 0),
+      name: String(item.name ?? ''),
+      description: String(item.description ?? ''),
+      picture: String(item.picture ?? ''),
+      received_at: String(item.received_at ?? ''),
+    };
+  });
+
+  return { top };
+}
+
+/** Подарок из каталога `/api/` (`__urlp: "/v2/giftlist"`). */
+export interface GiftItem {
+  id: number;
+  /** Стоимость в баллах. */
+  points: number;
+  /** Стоимость в рублях в копейках. */
+  priceKopeks: number;
+  /** Удобное значение в рублях (`priceKopeks / 100`). */
+  priceRub: number;
+  /** Относительный путь до картинки подарка. */
+  imageUrl: string;
+}
+
+/** Категория подарков из `info`. */
+export interface GiftCategory {
+  title: string;
+  gifts: GiftItem[];
+}
+
+/** Рекомендуемый/выбранный подарок из `gift`. */
+export interface FeaturedGift {
+  id: number;
+}
+
+/** Нормализованный ответ `/api/` (`__urlp: "/v2/giftlist"`). */
+export interface GiftListResponse {
+  status: number;
+  baseUrl: string;
+  categories: GiftCategory[];
+  featured: FeaturedGift[];
+}
+
+/** Нормализует ответ `giftlist` по явному запросу пользователя. */
+export function parseGiftListResponse(raw: unknown): GiftListResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const baseUrl = String(data.base_url ?? '/imgsmail/otvet-static/i/gifts/');
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
+  const rawInfo = Array.isArray(data.info) ? data.info : [];
+  // В ответе `info` обычно обёрнут во внешний массив `[ [...categories] ]`.
+  const flatCategories = rawInfo.flatMap((entry) => (Array.isArray(entry) ? entry : [entry]));
+
+  const categories: GiftCategory[] = flatCategories
+    .map((entry) => {
+      const catObj = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+      const rawGifts = Array.isArray(catObj.giftsmore) ? catObj.giftsmore : [];
+
+      const gifts: GiftItem[] = rawGifts.map((tuple) => {
+        const arr = Array.isArray(tuple) ? tuple : [];
+        const id = Number(arr[0] ?? 0);
+        const points = Number(arr[1] ?? 0);
+        const priceKopeks = Number(arr[2] ?? 0);
+
+        return {
+          id,
+          points,
+          priceKopeks,
+          priceRub: priceKopeks / 100,
+          imageUrl: `${normalizedBase}${id}.png`,
+        };
+      });
+
+      return {
+        title: String(catObj.title ?? ''),
+        gifts,
+      };
+    })
+    .filter((cat) => cat.title.length > 0 || cat.gifts.length > 0);
+
+  const rawFeatured = Array.isArray(data.gift) ? data.gift : [];
+  const featured: FeaturedGift[] = rawFeatured.map((entry) => {
+    const obj = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    return { id: Number(obj.id ?? 0) };
+  });
+
+  return {
+    status: Number(data.status ?? 200),
+    baseUrl: normalizedBase,
+    categories,
+    featured,
+  };
+}
+
+/** Ответ эндпоинта вопросов конкретного пользователя `/api/` (`__urlp: "/v2/quserlist"`). */
+export type UserQuestionsResponse = LeadQuestResponse;
+
+/** Нормализует ответ `quserlist` по явному запросу пользователя. */
+export function parseUserQuestionsResponse(raw: unknown): UserQuestionsResponse {
+  return parseLeadQuestResponse(raw);
+}
+
+/** Ответ пользователя из `/api/` (`__urlp: "/v2/auserlist"`). */
+export interface UserAnswerItem {
+  atext: string;
+  aid: number;
+  added: number;
+  qid: number;
+  qtext: string;
+  qusrid: number;
+  qfilin: string;
+  qnick: string;
+  hidden: number;
+  qstate: string;
+  catname: string;
+  urlname: string;
+  anscnt: number;
+  best: number;
+}
+
+/** Ответ эндпоинта `auserlist`. */
+export interface UserAnswersResponse {
+  status: number;
+  answers: UserAnswerItem[];
+}
+
+/** Нормализует ответ `auserlist` по явному запросу пользователя. */
+export function parseUserAnswersResponse(raw: unknown): UserAnswersResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const rawList = Array.isArray(data.answers) ? data.answers : [];
+
+  const answers: UserAnswerItem[] = rawList.map((entry) => {
+    const item = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+
+    return {
+      atext: String(item.atext ?? ''),
+      aid: Number(item.aid ?? 0),
+      added: Number(item.added ?? 0),
+      qid: Number(item.qid ?? 0),
+      qtext: String(item.qtext ?? ''),
+      qusrid: Number(item.qusrid ?? 0),
+      qfilin: String(item.qfilin ?? ''),
+      qnick: String(item.qnick ?? ''),
+      hidden: Number(item.hidden ?? 0),
+      qstate: String(item.qstate ?? ''),
+      catname: String(item.catname ?? ''),
+      urlname: String(item.urlname ?? ''),
+      anscnt: Number(item.anscnt ?? 0),
+      best: Number(item.best ?? 0),
+    };
+  });
+
+  return {
+    status: Number(data.status ?? 200),
+    answers,
+  };
+}
+
+/** Баланс и стоимость в ответе `/api/v4/pay/:id/methods`. */
+export interface PayMethodsBalance {
+  /** Сумма к оплате (в копейках). */
+  amount: number;
+  /** Текущий баланс пользователя (в копейках). */
+  balance: number;
+  /** Удобное значение суммы в рублях (`amount / 100`). */
+  amountRub: number;
+  /** Удобное значение баланса в рублях (`balance / 100`). */
+  balanceRub: number;
+}
+
+/** Данные `result` из `/api/v4/pay/:id/methods`. */
+export interface PayMethodsResult {
+  title: string;
+  description: string;
+  balance: PayMethodsBalance;
+}
+
+/** Ответ эндпоинта `/api/v4/pay/:id/methods`. */
+export interface PayMethodsResponse {
+  status: string;
+  result: PayMethodsResult;
+}
+
+/** Нормализует ответ `/api/v4/pay/:id/methods` по явному запросу пользователя. */
+export function parsePayMethodsResponse(raw: unknown): PayMethodsResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const resultRaw = (
+    data.result && typeof data.result === 'object' ? data.result : {}
+  ) as Record<string, unknown>;
+  const balanceRaw = (
+    resultRaw.balance && typeof resultRaw.balance === 'object' ? resultRaw.balance : {}
+  ) as Record<string, unknown>;
+
+  const amount = Number(balanceRaw.amount ?? 0);
+  const balance = Number(balanceRaw.balance ?? 0);
+
+  return {
+    status: String(data.status ?? ''),
+    result: {
+      title: String(resultRaw.title ?? ''),
+      description: String(resultRaw.description ?? ''),
+      balance: {
+        amount,
+        balance,
+        amountRub: amount / 100,
+        balanceRub: balance / 100,
+      },
+    },
+  };
+}
+
+/** Данные `result` из `/api/v1/questions/canask`. */
+export interface CanAskResult {
+  can_ask: number;
+  current_points: number;
+  current_direct_limit: number;
+}
+
+/** Ответ эндпоинта `/api/v1/questions/canask`. */
+export interface CanAskResponse {
+  status: number;
+  result: CanAskResult;
+}
+
+/** Нормализует ответ `/api/v1/questions/canask` по явному запросу пользователя. */
+export function parseCanAskResponse(raw: unknown): CanAskResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const resultRaw = (
+    data.result && typeof data.result === 'object' ? data.result : {}
+  ) as Record<string, unknown>;
+
+  return {
+    status: Number(data.status ?? 200),
+    result: {
+      can_ask: Number(resultRaw.can_ask ?? 0),
+      current_points: Number(resultRaw.current_points ?? 0),
+      current_direct_limit: Number(resultRaw.current_direct_limit ?? 0),
+    },
+  };
+}
+
+/** Данные автора созданного вопроса. */
+export interface CreatedQuestionAuthorData {
+  nick: string;
+  filin: string;
+  level: number;
+  flags: unknown[];
+}
+
+export interface CreatedQuestionAuthor {
+  id: number;
+  data: CreatedQuestionAuthorData;
+  is_vip: number;
+}
+
+export interface CreatedQuestionCategory {
+  title: string;
+  id: number;
+  url_name: string;
+  parent_id: number;
+}
+
+export interface CreatedQuestionData {
+  is_current_user_already_like: boolean;
+  additions: unknown[];
+  content: unknown[];
+  format: string;
+  category: CreatedQuestionCategory;
+  title: string;
+}
+
+export interface CreatedQuestionStatusChange {
+  Type: string;
+  Date: string;
+  DateSince: number;
+}
+
+/** Созданный вопрос из `result` ответа `POST /api/v1/questions`. */
+export interface CreatedQuestionResult {
+  id: number;
+  author: CreatedQuestionAuthor;
+  s0_id: string;
+  c_level: string;
+  total_best_answer_votes: number;
+  data: CreatedQuestionData;
+  _type: string;
+  created_since: number;
+  created_at: number;
+  status_change: CreatedQuestionStatusChange;
+  answer_count: number;
+  is_comments_allowed: boolean;
+  is_need_notify: boolean;
+  can_select_best: boolean;
+  best_answer_voted: boolean;
+  comments: unknown[];
+  comment_count: number;
+  leader_bets: number;
+  leader_life_time: number;
+  deleted: boolean;
+  anon: number;
+}
+
+/** Ответ эндпоинта создания вопроса `POST /api/v1/questions`. */
+export interface CreateQuestionResponse {
+  status: number;
+  result: CreatedQuestionResult;
+}
+
+/** Нормализует ответ `POST /api/v1/questions` по явному запросу пользователя. */
+export function parseCreateQuestionResponse(raw: unknown): CreateQuestionResponse {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const res = (
+    data.result && typeof data.result === 'object' ? data.result : {}
+  ) as Record<string, unknown>;
+
+  const authorRaw = (
+    res.author && typeof res.author === 'object' ? res.author : {}
+  ) as Record<string, unknown>;
+  const authorDataRaw = (
+    authorRaw.data && typeof authorRaw.data === 'object' ? authorRaw.data : {}
+  ) as Record<string, unknown>;
+
+  const qDataRaw = (
+    res.data && typeof res.data === 'object' ? res.data : {}
+  ) as Record<string, unknown>;
+  const catRaw = (
+    qDataRaw.category && typeof qDataRaw.category === 'object' ? qDataRaw.category : {}
+  ) as Record<string, unknown>;
+
+  const statusRaw = (
+    res.status_change && typeof res.status_change === 'object' ? res.status_change : {}
+  ) as Record<string, unknown>;
+
+  return {
+    status: Number(data.status ?? 200),
+    result: {
+      id: Number(res.id ?? 0),
+      author: {
+        id: Number(authorRaw.id ?? 0),
+        data: {
+          nick: String(authorDataRaw.nick ?? ''),
+          filin: String(authorDataRaw.filin ?? ''),
+          level: Number(authorDataRaw.level ?? 0),
+          flags: Array.isArray(authorDataRaw.flags) ? authorDataRaw.flags : [],
+        },
+        is_vip: Number(authorRaw.is_vip ?? 0),
+      },
+      s0_id: String(res.s0_id ?? ''),
+      c_level: String(res.c_level ?? ''),
+      total_best_answer_votes: Number(res.total_best_answer_votes ?? 0),
+      data: {
+        is_current_user_already_like: Boolean(qDataRaw.is_current_user_already_like),
+        additions: Array.isArray(qDataRaw.additions) ? qDataRaw.additions : [],
+        content: Array.isArray(qDataRaw.content) ? qDataRaw.content : [],
+        format: String(qDataRaw.format ?? 'json'),
+        category: {
+          title: String(catRaw.title ?? ''),
+          id: Number(catRaw.id ?? 0),
+          url_name: String(catRaw.url_name ?? ''),
+          parent_id: Number(catRaw.parent_id ?? 0),
+        },
+        title: String(qDataRaw.title ?? ''),
+      },
+      _type: String(res._type ?? ''),
+      created_since: Number(res.created_since ?? 0),
+      created_at: Number(res.created_at ?? 0),
+      status_change: {
+        Type: String(statusRaw.Type ?? ''),
+        Date: String(statusRaw.Date ?? ''),
+        DateSince: Number(statusRaw.DateSince ?? 0),
+      },
+      answer_count: Number(res.answer_count ?? 0),
+      is_comments_allowed: Boolean(res.is_comments_allowed),
+      is_need_notify: Boolean(res.is_need_notify),
+      can_select_best: Boolean(res.can_select_best),
+      best_answer_voted: Boolean(res.best_answer_voted),
+      comments: Array.isArray(res.comments) ? res.comments : [],
+      comment_count: Number(res.comment_count ?? 0),
+      leader_bets: Number(res.leader_bets ?? 0),
+      leader_life_time: Number(res.leader_life_time ?? 0),
+      deleted: Boolean(res.deleted),
+      anon: Number(res.anon ?? 0),
+    },
+  };
+}

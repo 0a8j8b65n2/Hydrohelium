@@ -85,3 +85,90 @@ export type {
   StatsExCnt,
   StatsExResponse,
 } from './core/parse.js';
+export { ratingActivity } from './request/index.js';
+export { parseRatingActivityResponse } from './core/parse.js';
+export type { RatingActivityOptions } from './request/index.js';
+export type {
+  RatingActivityUserData,
+  RatingActivityUser,
+  RatingActivityItem,
+  RatingActivityResponse,
+} from './core/parse.js';
+export { leadqst } from './api/v2/leadqst.js';
+export { parseLeadQuestResponse } from './core/parse.js';
+export type { LeadQuestOptions, LeadQuestPayload } from './api/v2/leadqst.js';
+export type { LeadQuestItem, LeadQuestResponse } from './core/parse.js';
+export {
+  createRequests,
+  search,
+  getQuestion,
+  userLimits,
+  ratingActivity,
+  achievements,
+} from './request/index.js';
+export { parseAchievementsResponse } from './core/parse.js';
+
+export type {
+  SearchOptions,
+  UserLimitsOptions,
+  RatingActivityOptions,
+  AchievementsOptions,
+  RequestsApi,
+} from './request/index.js';
+export type {
+  AchievementItem,
+  AchievementsResponse,
+} from './core/parse.js';
+export { giftlist } from './api/v2/giftlist.js';
+export { parseGiftListResponse } from './core/parse.js';
+export type { GiftListOptions, GiftListPayload } from './api/v2/giftlist.js';
+export type {
+  GiftItem,
+  GiftCategory,
+  FeaturedGift,
+  GiftListResponse,
+} from './core/parse.js';
+export { quserlist } from './api/v2/quserlist.js';
+export { parseUserQuestionsResponse } from './core/parse.js';
+export type {
+  UserQuestionsOptions,
+  UserQuestionsPayload,
+} from './api/v2/quserlist.js';
+export type { UserQuestionsResponse } from './core/parse.js';
+export { auserlist } from './api/v2/auserlist.js';
+export { parseUserAnswersResponse } from './core/parse.js';
+export type {
+  UserAnswersOptions,
+  UserAnswersPayload,
+} from './api/v2/auserlist.js';
+export type {
+  UserAnswerItem,
+  UserAnswersResponse,
+} from './core/parse.js';
+export { payMethods } from './request/index.js';
+export { parsePayMethodsResponse } from './core/parse.js';
+export type { PayMethodsOptions } from './request/index.js';
+export type {
+  PayMethodsBalance,
+  PayMethodsResult,
+  PayMethodsResponse,
+} from './core/parse.js';
+export { canAsk } from './request/index.js';
+export { parseCanAskResponse } from './core/parse.js';
+export type { CanAskOptions } from './request/index.js';
+export type { CanAskResult, CanAskResponse } from './core/parse.js';
+export { createQuestion } from './request/index.js';
+export { parseCreateQuestionResponse } from './core/parse.js';
+export type {
+  CreateQuestionOptions,
+  CreateQuestionPayload,
+} from './request/index.js';
+export type {
+  CreatedQuestionAuthorData,
+  CreatedQuestionAuthor,
+  CreatedQuestionCategory,
+  CreatedQuestionData,
+  CreatedQuestionStatusChange,
+  CreatedQuestionResult,
+  CreateQuestionResponse,
+} from './core/parse.js';
